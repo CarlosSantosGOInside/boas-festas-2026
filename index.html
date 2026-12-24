@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boas Festas com surpresa</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Cartão digital de Boas Festas para abrir a partir de um QR code colado numa prenda. Mostra uma mensagem de Natal e uma caixa de presente; ao tocar na caixa, a tampa abre e revela que vem aí uma surpresa na conta bancária. Fundo com uma fotografia de gnomos de Natal feitos de pinhas, escurecida em verde-pinheiro, com neve a cair, dourado e fita vermelha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout: um cartão de noite de Natal, uma coluna, a prenda ao centro como único gesto da página. */
+  :root {
+    color-scheme: dark;
+    --noite: #0d2b24;
+    --noite-fundo: #071a16;
+    --neve: #f4efe3;
+    --neve-suave: #b9c8bf;
+    --ouro: #e3b558;
+    --fita: #c2362f;
+    --fita-escura: #8f211d;
+    --caixa: #1d5a48;
+    --caixa-escura: #154436;
+    --display: "DM Serif Display", Georgia, "Times New Roman", serif;
+    --corpo: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background-color: var(--noite-fundo);
+    color: var(--neve);
+    font-family: var(--corpo);
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  /* Fotografia dos gnomos em fundo, escurecida para o texto se ler bem. */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0;
+    background:
+      linear-gradient(180deg, rgba(7,26,22,.86) 0%, rgba(7,26,22,.58) 42%, rgba(7,26,22,.8) 100%),
+      url("fundo.jpg") center 40% / cover no-repeat;
+  }
+  canvas#ceu { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  main {
+    position: relative; z-index: 1;
+    min-height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px;
+    padding: 40px 20px 32px;
+    text-align: center;
+  }
+  header { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .ano { font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: var(--ouro); font-weight: 600; }
+  h1 {
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(44px, 13vw, 76px); line-height: 1;
+    margin: 0; text-wrap: balance;
+  }
+  h1 em { color: var(--ouro); font-style: italic; }
+  .mensagem { max-width: 34ch; margin: 0; color: var(--neve-suave); text-wrap: balance; }
+
+  /* Prenda */
+  .palco { position: relative; width: 220px; height: 270px; margin-bottom: 44px; }
+  .palco:has(.aberta) { margin-bottom: 0; }
+  .mensagem, footer, .toca { text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  .mensagem, footer { color: var(--neve) !important; }
+  .prenda {
+    position: absolute; inset: 0;
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .prenda:focus-visible { outline: 3px solid var(--ouro); outline-offset: 8px; border-radius: 12px; }
+  .corpo-caixa {
+    position: absolute; left: 20px; right: 20px; bottom: 0; height: 150px;
+    background: linear-gradient(90deg, var(--caixa-escura), var(--caixa) 45%, var(--caixa-escura));
+    border-radius: 6px 6px 10px 10px;
+    box-shadow: 0 24px 40px -12px rgba(0,0,0,.6);
+  }
+  .corpo-caixa::before, .tampa::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 34px; margin-left: -17px;
+    background: linear-gradient(90deg, var(--fita-escura), var(--fita) 50%, var(--fita-escura));
+  }
+  .tampa {
+    position: absolute; left: 8px; right: 8px; bottom: 142px; height: 44px;
+    background: linear-gradient(90deg, var(--caixa-escura), #27705a 45%, var(--caixa-escura));
+    border-radius: 6px;
+    box-shadow: 0 6px 10px -4px rgba(0,0,0,.5);
+    transform-origin: 12% 100%;
+    transition: transform .9s cubic-bezier(.2,.9,.25,1.15), opacity .6s .5s;
+    z-index: 3;
+  }
+  .laco { position: absolute; left: 50%; top: -30px; width: 0; height: 0; }
+  .laco::before, .laco::after {
+    content: ""; position: absolute; top: 0; width: 44px; height: 32px;
+    border: 9px solid var(--fita); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  }
+  .laco::before { right: 0; transform: rotate(-18deg); transform-origin: right bottom; }
+  .laco::after { left: 0; transform: rotate(18deg); transform-origin: left bottom; }
+  .brilho {
+    position: absolute; left: 50%; bottom: 110px; width: 180px; height: 180px; margin-left: -90px;
+    background: radial-gradient(circle, rgba(227,181,88,.55), rgba(227,181,88,0) 65%);
+    opacity: 0; transition: opacity .8s .2s; z-index: 1;
+  }
+  .toca {
+    position: absolute; left: 0; right: 0; bottom: -40px;
+    font-size: 15px; font-weight: 600; color: var(--ouro);
+    animation: pulsa 1.8s ease-in-out infinite;
+  }
+  .prenda:not(.aberta) .corpo-caixa, .prenda:not(.aberta) .tampa { animation: abana 3.2s ease-in-out infinite; }
+  @keyframes abana { 0%, 86%, 100% { rotate: 0deg; } 89% { rotate: -2.5deg; } 92% { rotate: 2.5deg; } 95% { rotate: -1.5deg; } }
+  @keyframes pulsa { 50% { opacity: .45; } }
+
+  .prenda.aberta { cursor: default; }
+  .prenda.aberta .tampa { transform: translate(-46px, -70px) rotate(-38deg); opacity: .9; }
+  .prenda.aberta .brilho { opacity: 1; }
+  .prenda.aberta .toca { display: none; }
+
+  /* Revelação */
+  .surpresa {
+    display: none;
+    max-width: 380px; width: 100%;
+    padding: 24px 22px;
+    border: 1px solid rgba(227,181,88,.45);
+    border-radius: 14px;
+    background: rgba(13,43,36,.82);
+    backdrop-filter: blur(4px);
+    flex-direction: column; gap: 10px;
+  }
+  .surpresa.visivel { display: flex; animation: sobe .7s .35s both cubic-bezier(.2,.8,.2,1); }
+  .surpresa h2 {
+    font-family: var(--display); font-weight: 400; font-size: clamp(26px, 7.5vw, 32px); line-height: 1.12;
+    margin: 0; color: var(--ouro); text-wrap: balance;
+  }
+  .surpresa p { margin: 0; }
+  .surpresa .nota { font-size: 14px; color: var(--neve-suave); }
+  @keyframes sobe { from { opacity: 0; transform: translateY(18px); } }
+
+  footer { font-size: 14px; color: var(--neve-suave); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="ceu" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <span class="ano" id="ano">Natal 2026</span>
+    <h1>Boas <em>Festas!</em></h1>
+    <p class="mensagem">Que este Natal seja cheio de alegria, saúde e de quem mais gostas à volta da mesa. E que 2027 traga tudo o que desejas.</p>
+  </header>
+
+  <div class="palco">
+    <button class="prenda" id="prenda" type="button" aria-expanded="false" aria-controls="surpresa" aria-label="Abrir a prenda">
+      <span class="brilho"></span>
+      <span class="corpo-caixa"></span>
+      <span class="tampa"><span class="laco"></span></span>
+      <span class="toca">Toca na prenda para abrir</span>
+    </button>
+  </div>
+
+  <section class="surpresa" id="surpresa" aria-live="polite">
+    <h2 id="titulo-surpresa">Vem aí uma surpresa na tua conta bancária</h2>
+    <p>O teu presente deste ano não cabe no embrulho. Vai chegar diretamente à tua conta.</p>
+    <p class="nota">Não tens de fazer nada nem de dar dados nenhuns. É só esperar e depois espreitar o saldo.</p>
+  </section>
+
+  <footer>Feliz Natal e um próspero Ano Novo</footer>
+</main>
+
+<script>
+(function () {
+  var prenda = document.getElementById('prenda');
+  var surpresa = document.getElementById('surpresa');
+  var canvas = document.getElementById('ceu');
+  var ctx = canvas.getContext('2d');
+  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, flocos = [], confetes = [];
+  var cores = ['#e3b558', '#c2362f', '#f4efe3', '#27705a'];
+
+  function mede() {
+    var r = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * r; canvas.height = H * r;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+  }
+  function novoFloco(topo) {
+    return { x: Math.random() * W, y: topo ? -5 : Math.random() * H, r: 1 + Math.random() * 2.2,
+             v: .3 + Math.random() * .8, d: Math.random() * 6.28, a: .35 + Math.random() * .55 };
+  }
+  function desenha() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flocos.length; i++) {
+      var f = flocos[i];
+      if (!calmo) { f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .35; if (f.y > H + 5) flocos[i] = novoFloco(true); }
+      ctx.globalAlpha = f.a; ctx.fillStyle = '#f4efe3';
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+    }
+    for (var j = confetes.length - 1; j >= 0; j--) {
+      var c = confetes[j];
+      c.vy += .16; c.x += c.vx; c.y += c.vy; c.g += c.vg; c.t--;
+      if (c.t <= 0 || c.y > H + 20) { confetes.splice(j, 1); continue; }
+      ctx.globalAlpha = Math.min(1, c.t / 40); ctx.fillStyle = c.cor;
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.g); ctx.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    if (!calmo) requestAnimationFrame(desenha);
+  }
+  function festa() {
+    if (calmo) return;
+    var b = prenda.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height * .45;
+    for (var i = 0; i < 110; i++) {
+      var ang = -Math.PI / 2 + (Math.random() - .5) * 2.2, f = 4 + Math.random() * 8;
+      confetes.push({ x: x, y: y, vx: Math.cos(ang) * f, vy: Math.sin(ang) * f, g: Math.random() * 6.28,
+                      vg: (Math.random() - .5) * .4, s: 6 + Math.random() * 7, t: 120 + Math.random() * 60,
+                      cor: cores[i % cores.length] });
+    }
+  }
+  function abre() {
+    if (prenda.classList.contains('aberta')) return;
+    prenda.classList.add('aberta');
+    prenda.setAttribute('aria-expanded', 'true');
+    prenda.setAttribute('aria-label', 'Prenda aberta');
+    surpresa.classList.add('visivel');
+    festa();
+    setTimeout(function () { surpresa.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth', block: 'nearest' }); }, 500);
+    try { window.claude && window.claude.hot && window.claude.hot.snapshot(function () { return { aberta: true }; }); } catch (e) {}
+  }
+
+  // Cada QR traz o nome no fim do link (#rita); sem nome, a página fica genérica.
+  var pessoas = { diogo: ['o', 'Diogo'], rita: ['a', 'Rita'], andre: ['o', 'André'], sofia: ['a', 'Sofia'], kika: ['a', 'Kika'], nuno: ['o', 'Nuno'] };
+  function nomeia() {
+    var p = pessoas[(location.hash || '').replace('#', '').toLowerCase()];
+    document.getElementById('ano').textContent = p ? 'Natal 2026 · Para ' + p[0] + ' ' + p[1] : 'Natal 2026';
+    document.getElementById('titulo-surpresa').textContent =
+      (p ? p[1] + ', vem' : 'Vem') + ' aí uma surpresa na tua conta bancária';
+  }
+  window.addEventListener('hashchange', nomeia);
+  nomeia();
+
+  prenda.addEventListener('click', abre);
+  window.addEventListener('resize', mede);
+  mede();
+  for (var i = 0; i < 70; i++) flocos.push(novoFloco(false));
+  desenha();
+  try {
+    if (window.claude && window.claude.hot && window.claude.hot.ready) {
+      window.claude.hot.ready(function (d) { if (d && d.aberta) abre(); });
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
